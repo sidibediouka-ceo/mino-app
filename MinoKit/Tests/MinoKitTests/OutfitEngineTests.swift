@@ -52,6 +52,22 @@ final class OutfitEngineTests: XCTestCase {
         XCTAssertEqual(outfit.gaps, [.outerwear])
     }
 
+    func testFavouriteSneakersNeverReplaceBootsInTheRain() {
+        let sneakers = Fixtures.item(.sneakers, affinity: 2), boots = Fixtures.item(.boots, affinity: -2)
+        let items = [sneakers, boots, Fixtures.item(.longSleeve), Fixtures.item(.pants)]
+        for (morning, high) in [(7.0, 11.0), (12.0, 15.0), (16.0, 20.0)] {
+            let outfit = engine.propose(child: leo, items: items, weather: Fixtures.weather(morning: morning, high: high, rain: 0.7), context: .school)
+            XCTAssertEqual(outfit.pieces.first { $0.slot == .shoes }?.itemID, boots.id)
+        }
+    }
+
+    func testAChosenGarmentWinsAmongEquals() {
+        let favourite = Fixtures.item(.sneakers, affinity: 0.5), other = Fixtures.item(.sneakers)
+        let items = [other, favourite, Fixtures.item(.longSleeve), Fixtures.item(.pants)]
+        let outfit = engine.propose(child: leo, items: items, weather: Fixtures.weather(morning: 12, high: 15), context: .school)
+        XCTAssertEqual(outfit.pieces.first { $0.slot == .shoes }?.itemID, favourite.id)
+    }
+
     func testYesterdaysGarmentRestsToday() {
         let yesterday = Fixtures.date(2026, 10, 9)
         let worn = Fixtures.item(.pants, lastWornAt: yesterday)
@@ -223,8 +239,19 @@ final class RoutineAndLearningTests: XCTestCase {
             proposed: [OutfitPiece(slot: .top, itemID: kept), OutfitPiece(slot: .bottom, itemID: rejected)],
             worn: [OutfitPiece(slot: .top, itemID: kept), OutfitPiece(slot: .bottom, itemID: chosen)]
         )
-        XCTAssertEqual(changes, [kept: 0.15, rejected: -0.3, chosen: 0.3])
-        XCTAssertEqual(PreferenceLearning.applying(0.3, to: 1.9), 2)
-        XCTAssertEqual(PreferenceLearning.applying(-0.3, to: -1.9), -2)
+        XCTAssertEqual(changes, [rejected: -0.3, chosen: 0.3])
+        XCTAssertNil(changes[kept])
+        XCTAssertEqual(PreferenceLearning.applying(0.3, to: 0.4), 0.5)
+        XCTAssertEqual(PreferenceLearning.applying(-0.3, to: -0.4), -0.5)
+    }
+
+    func testAnOutfitLeftAsProposedTeachesNothing() {
+        let pieces = [OutfitPiece(slot: .top, itemID: UUID()), OutfitPiece(slot: .shoes, itemID: UUID())]
+        XCTAssertTrue(PreferenceLearning.affinityChanges(proposed: pieces, worn: pieces).isEmpty)
+    }
+
+    func testAffinitiesFromEarlierVersionsComeBackInRange() {
+        XCTAssertEqual(PreferenceLearning.applying(-0.3, to: 2), 0.2, accuracy: 0.0001)
+        XCTAssertEqual(PreferenceLearning.applying(0.3, to: -2), -0.2, accuracy: 0.0001)
     }
 }

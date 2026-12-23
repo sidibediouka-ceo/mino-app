@@ -123,7 +123,7 @@ public struct OutfitEngine {
                   let suitability = Self.suitability(of: item.category, for: weather) else { return nil }
             let fit = child.fit(of: item, on: weather.date)
             guard fit.isWearable else { return nil }
-            var score = suitability + context.occasionScore(item.occasion) + item.affinity
+            var score = suitability + context.occasionScore(item.occasion) + PreferenceLearning.bounded(item.affinity)
             if fit == .roomy { score -= 0.8 }
             if item.category.rotates { score += recencyScore(lastWornAt: item.lastWornAt, day: day) }
             score += Self.jitter(item.id, day: day)

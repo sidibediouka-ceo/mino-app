@@ -65,7 +65,7 @@ La frontière est nette : l'app traduit ses objets SwiftData en **valeurs immuab
 5. **Explications** : une ou deux phrases, et les **manques** (« Rien à sa taille pour : manteau »).
 
 ### Le copilote invisible
-- **Préférences** (`PreferenceLearning`) : quand le parent confirme une tenue, les pièces gardées gagnent +0,15, les pièces choisies à la place +0,3 et les pièces écartées −0,3. Le score est borné entre −2 et 2.
+- **Préférences** (`PreferenceLearning`) : seuls les échanges du parent comptent. Une pièce choisie à la place d'une autre gagne +0,3, la pièce écartée perd 0,3. Une tenue laissée telle quelle n'apprend rien, puisqu'elle est supposée portée sans confirmation. Le score est borné entre −0,5 et 0,5 : il départage des pièces équivalentes, sans jamais l'emporter sur la pluie.
 - **Routine** (`WeeklyRoutine`) : choisir « Sport » un mercredi fait de tous les mercredis des jours de sport. Rien n'est demandé au parent.
 
 ### Anticipation (`NeedsForecaster`)

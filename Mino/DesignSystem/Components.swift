@@ -89,24 +89,46 @@ struct ChipPicker<Value: Hashable>: View {
 /// A garment laid flat on a white tile, like a flat-lay photo.
 struct GarmentImage: View {
     let photo: Data?
+    /// The last photo decoded, kept with its source so that a swapped garment never shows it.
+    @State private var decoded: (photo: Data, image: UIImage?)?
 
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .fill(Theme.card)
                 .shadow(color: .black.opacity(0.07), radius: 8, y: 3)
-            if let photo, let image = UIImage(data: photo) {
+            if let image {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
                     .padding(10)
-            } else {
+            } else if !isDecoding {
                 Image(systemName: "tshirt")
                     .font(.title2)
                     .foregroundStyle(Theme.secondaryText)
             }
         }
         .accessibilityHidden(true)
+        .task(id: photo) {
+            guard let photo else {
+                decoded = nil
+                return
+            }
+            let image = await GarmentImageCache.load(photo)
+            guard !Task.isCancelled else { return }
+            decoded = (photo, image)
+        }
+    }
+
+    private var image: UIImage? {
+        guard let photo else { return nil }
+        if let decoded, decoded.photo == photo { return decoded.image }
+        return GarmentImageCache.cached(photo)
+    }
+
+    /// The tile stays blank for that instant, rather than flashing the placeholder.
+    private var isDecoding: Bool {
+        photo != nil && decoded?.photo != photo
     }
 }
 

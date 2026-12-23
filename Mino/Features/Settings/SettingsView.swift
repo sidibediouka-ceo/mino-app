@@ -153,6 +153,8 @@ struct SettingsView: View {
         try? context.delete(model: Garment.self)
         try? context.delete(model: GrowthEntry.self)
         try? context.delete(model: Child.self)
+        try? context.delete(model: CoveredNeed.self)
+        GarmentImageCache.removeAll()
         EveningReminder.cancel()
         dismiss()
     }

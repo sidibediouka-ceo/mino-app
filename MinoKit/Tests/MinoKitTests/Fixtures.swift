@@ -28,12 +28,13 @@ enum Fixtures {
 
     static func item(
         _ category: GarmentCategory, owner: ChildProfile? = leo, size: Int? = nil, color: GarmentColor = .navy,
-        occasion: Occasion = .everyday, state: LifecycleState = .active, lastWornAt: Date? = nil
+        occasion: Occasion = .everyday, state: LifecycleState = .active, lastWornAt: Date? = nil,
+        affinity: Double = 0
     ) -> WardrobeItem {
         WardrobeItem(
             ownerID: owner?.id, category: category, color: color,
             size: size ?? (category.sizeKind == .shoes ? 28 : 110),
-            occasion: occasion, state: state, lastWornAt: lastWornAt
+            occasion: occasion, state: state, lastWornAt: lastWornAt, affinity: affinity
         )
     }
 
